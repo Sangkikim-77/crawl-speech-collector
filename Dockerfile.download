@@ -1,0 +1,53 @@
+# ── base: 공통 OS 패키지 ──────────────────────────────────────────────────────
+FROM python:3.11-slim AS base
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        ffmpeg \
+        curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# ── deps: Python 패키지 (yt-dlp 바이너리 없이) ───────────────────────────────
+FROM base AS deps
+
+WORKDIR /app
+
+COPY pyproject.toml README.md ./
+COPY src/ ./src/
+RUN pip install --no-cache-dir -e ".[download]"
+
+# ── test: 테스트용 (yt-dlp 바이너리 불필요 — 네트워크 없는 환경) ───────────────
+FROM deps AS test
+
+RUN pip install --no-cache-dir -e ".[dev]"
+
+COPY tests/ ./tests/
+COPY config.yaml ./
+
+CMD ["pytest", "tests/", "-v", "--cov=crawl_speech_collector", "--cov-report=term-missing"]
+
+# ── production: 실제 다운로드 워커 ────────────────────────────────────────────
+FROM deps AS production
+
+RUN curl -fsSL https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp \
+        -o /usr/local/bin/yt-dlp \
+    && chmod +x /usr/local/bin/yt-dlp
+
+# yt-dlp의 최신 YouTube 추출기가 포맷 URL(서명/토큰) 해석에 JS 런타임을 요구함
+# (실측 확인: JS 런타임 없으면 "No supported JavaScript runtime" 경고와 함께
+# visionos 폴백 클라이언트로 전환되는데, 이 경로의 포맷 URL이 곧 만료돼 실제
+# 다운로드 시점에 HTTP 416 Requested Range Not Satisfiable로 실패함 — Deno 설치
+# 후 동일 영상 재현 테스트로 해결 확인). unzip은 Deno 설치 스크립트가 필요로 함.
+# DENO_INSTALL=/usr/local로 시스템 전역 경로에 설치 — docker-compose가
+# CONTAINER_UID/GID로 비-root 유저를 지정해서 실행하므로 $HOME 의존 경로($HOME/.deno)는
+# 런타임 유저의 HOME이 불확실해 접근 안 될 위험이 있음.
+RUN apt-get update && apt-get install -y --no-install-recommends unzip \
+    && rm -rf /var/lib/apt/lists/* \
+    && curl -fsSL https://deno.land/install.sh | DENO_INSTALL=/usr/local sh -s -- -y
+
+COPY src/ ./src/
+COPY config.yaml ./
+
+ENTRYPOINT ["crawl-collector"]

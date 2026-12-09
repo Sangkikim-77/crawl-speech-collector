@@ -1,0 +1,36 @@
+# ── base: PyTorch + CUDA (pytorch/pytorch — nvidia/cuda 이미지 사용 금지) ─────
+FROM pytorch/pytorch:2.3.1-cuda12.1-cudnn8-runtime AS base
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        ffmpeg \
+        libchromaprint-tools \
+        libsndfile1 \
+    && rm -rf /var/lib/apt/lists/*
+
+# ── deps: Python 처리 패키지 ─────────────────────────────────────────────────
+FROM base AS deps
+
+WORKDIR /app
+
+COPY pyproject.toml ./
+COPY src/ ./src/
+RUN pip install --no-cache-dir -e ".[process]"
+
+# ── production ───────────────────────────────────────────────────────────────
+# 모델은 이미지에 포함하지 않음 — NAS(/data/shared/models)에서 런타임 로드
+# 초기 다운로드: CPU 서버에서 make download-models 실행
+FROM deps AS production
+
+ARG CONTAINER_UID=1000
+ARG CONTAINER_GID=1000
+RUN groupadd -g ${CONTAINER_GID} processor 2>/dev/null || true \
+ && useradd -m -u ${CONTAINER_UID} -g ${CONTAINER_GID} processor
+USER processor
+
+COPY --chown=processor:processor src/ ./src/
+COPY --chown=processor:processor config.yaml ./
+
+ENTRYPOINT ["crawl-collector"]

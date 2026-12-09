@@ -1,0 +1,52 @@
+{
+  "job_id": 94192,
+  "n_segments": 50,
+  "total_audio_sec": 165.6003125,
+  "mean_segment_sec": 3.31200625,
+  "runs": {
+    "production_sequential": {
+      "sec": 12.119320288300514,
+      "ms_per_seg": 242.38640576601028,
+      "rtf": 0.07318416315368073
+    },
+    "lowlevel_batch1": {
+      "sec": 7.271836627274752,
+      "ms_per_seg": 145.43673254549503,
+      "rtf": 0.043911974062698415,
+      "text_agreement_vs_b1_pct": 100.0
+    },
+    "lowlevel_batch4": {
+      "sec": 3.6241806969046593,
+      "ms_per_seg": 72.48361393809319,
+      "rtf": 0.02188510783700761,
+      "text_agreement_vs_b1_pct": 98.0
+    },
+    "lowlevel_batch8": {
+      "sec": 2.951802685856819,
+      "ms_per_seg": 59.03605371713638,
+      "rtf": 0.017824861809103285,
+      "text_agreement_vs_b1_pct": 98.0
+    },
+    "lowlevel_batch16": {
+      "sec": 2.461331881582737,
+      "ms_per_seg": 49.22663763165474,
+      "rtf": 0.01486308717915455,
+      "text_agreement_vs_b1_pct": 98.0
+    },
+    "lowlevel_batch32": {
+      "sec": 2.1855301782488823,
+      "ms_per_seg": 43.710603564977646,
+      "rtf": 0.013197621098987252,
+      "text_agreement_vs_b1_pct": 98.0
+    },
+    "lowlevel_batch50": {
+      "sec": 2.367024928331375,
+      "ms_per_seg": 47.3404985666275,
+      "rtf": 0.014293601821140133,
+      "text_agreement_vs_b1_pct": 98.0
+    }
+  },
+  "mel_extract_sec": 12.819728810340166,
+  "speedup_best_vs_production": 5.545254148817523,
+  "speedup_best_vs_lowlevel_b1": 3.327264340546047
+}

@@ -1,0 +1,19 @@
+.env
+secrets/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg
+
+# 자체 GitHub 저장소(dmlguq456/SepReformer)를 통째로 vendoring한 디렉토리 —
+# pretrained weights 포함 251MB라 git history에 안 남김(2026-09-08).
+src/crawl_speech_processor/SepReformer/
+
+# MinIO 마이그레이션용 rclone 바이너리/로그(2026-10-06) — 85MB 바이너리라
+# git history에 안 남김. 운영 시 RCLONE_BIN 환경변수로 경로를 바꿀 수 있음.
+.tmp_migration/

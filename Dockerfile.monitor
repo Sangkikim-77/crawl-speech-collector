@@ -1,0 +1,9 @@
+FROM python:3.11-slim
+WORKDIR /app
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg \
+    && rm -rf /var/lib/apt/lists/*
+COPY src/ ./src/
+RUN pip install --no-cache-dir flask==3.0.3 pymysql==1.1.1 cryptography>=42.0
+ENV PYTHONPATH=/app/src
+EXPOSE 8080
+CMD ["python", "-m", "crawl_speech_collector.monitor.app"]

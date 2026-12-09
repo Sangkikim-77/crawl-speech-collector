@@ -1,0 +1,153 @@
+{
+  "job_id": 94192,
+  "n_segments": 50,
+  "total_audio_sec": 165.6003125,
+  "mean_segment_sec": 3.31200625,
+  "beam_size": 5,
+  "runs": {
+    "production_sequential": {
+      "sec": 10.81256639584899,
+      "ms_per_seg": 216.2513279169798,
+      "rtf": 0.06529315212402748
+    },
+    "lowlevel_batch1_ts0": {
+      "gpu_sec_median": 8.131013713777065,
+      "gpu_sec_min": 7.60150920599699,
+      "gpu_sec_max": 8.733465891331434,
+      "e2e_sec": 8.30526403710246,
+      "ms_per_seg_gpu": 162.6202742755413,
+      "speedup_e2e_vs_production": 1.3018931544554815,
+      "agreement_vs_production_pct": 66.0,
+      "timestamps": false
+    },
+    "lowlevel_batch4_ts0": {
+      "gpu_sec_median": 4.0856130085885525,
+      "gpu_sec_min": 4.020135574042797,
+      "gpu_sec_max": 4.3619273863732815,
+      "e2e_sec": 4.259863331913948,
+      "ms_per_seg_gpu": 81.71226017177105,
+      "speedup_e2e_vs_production": 2.5382425569486347,
+      "agreement_vs_production_pct": 66.0,
+      "timestamps": false
+    },
+    "lowlevel_batch8_ts0": {
+      "gpu_sec_median": 3.2900627329945564,
+      "gpu_sec_min": 3.15079203620553,
+      "gpu_sec_max": 3.3919084556400776,
+      "e2e_sec": 3.464313056319952,
+      "ms_per_seg_gpu": 65.80125465989113,
+      "speedup_e2e_vs_production": 3.121128552780069,
+      "agreement_vs_production_pct": 64.0,
+      "timestamps": false
+    },
+    "lowlevel_batch16_ts0": {
+      "gpu_sec_median": 2.888143941760063,
+      "gpu_sec_min": 2.600889790803194,
+      "gpu_sec_max": 3.0220928005874157,
+      "e2e_sec": 3.0623942650854588,
+      "ms_per_seg_gpu": 57.76287883520126,
+      "speedup_e2e_vs_production": 3.5307558269435484,
+      "agreement_vs_production_pct": 66.0,
+      "timestamps": false
+    },
+    "lowlevel_batch32_ts0": {
+      "gpu_sec_median": 4.626067295670509,
+      "gpu_sec_min": 3.0341386198997498,
+      "gpu_sec_max": 4.82551858574152,
+      "e2e_sec": 4.800317618995905,
+      "ms_per_seg_gpu": 92.52134591341019,
+      "speedup_e2e_vs_production": 2.2524689518587904,
+      "agreement_vs_production_pct": 64.0,
+      "timestamps": false
+    },
+    "lowlevel_batch50_ts0": {
+      "gpu_sec_median": 3.2884638272225857,
+      "gpu_sec_min": 3.2648593932390213,
+      "gpu_sec_max": 3.379098381847143,
+      "e2e_sec": 3.4627141505479813,
+      "ms_per_seg_gpu": 65.76927654445171,
+      "speedup_e2e_vs_production": 3.1225697316476095,
+      "agreement_vs_production_pct": 64.0,
+      "timestamps": false
+    },
+    "lowlevel_batch1_ts1": {
+      "gpu_sec_median": 9.858337584882975,
+      "gpu_sec_min": 9.496876560151577,
+      "gpu_sec_max": 10.123676713556051,
+      "e2e_sec": 10.03258790820837,
+      "ms_per_seg_gpu": 197.1667516976595,
+      "speedup_e2e_vs_production": 1.077744495715055,
+      "agreement_vs_production_pct": 0.0,
+      "timestamps": true
+    },
+    "lowlevel_batch4_ts1": {
+      "gpu_sec_median": 5.961672384291887,
+      "gpu_sec_min": 5.917721506208181,
+      "gpu_sec_max": 6.188017137348652,
+      "e2e_sec": 6.135922707617283,
+      "ms_per_seg_gpu": 119.23344768583775,
+      "speedup_e2e_vs_production": 1.7621744782453026,
+      "agreement_vs_production_pct": 0.0,
+      "timestamps": true
+    },
+    "lowlevel_batch8_ts1": {
+      "gpu_sec_median": 5.897662244737148,
+      "gpu_sec_min": 5.755776908248663,
+      "gpu_sec_max": 6.533582113683224,
+      "e2e_sec": 6.071912568062544,
+      "ms_per_seg_gpu": 117.95324489474297,
+      "speedup_e2e_vs_production": 1.7807513324091089,
+      "agreement_vs_production_pct": 0.0,
+      "timestamps": true
+    },
+    "lowlevel_batch16_ts1": {
+      "gpu_sec_median": 6.367995377629995,
+      "gpu_sec_min": 6.0754131861031055,
+      "gpu_sec_max": 7.25616092607379,
+      "e2e_sec": 6.542245700955391,
+      "ms_per_seg_gpu": 127.3599075525999,
+      "speedup_e2e_vs_production": 1.6527301006548847,
+      "agreement_vs_production_pct": 0.0,
+      "timestamps": true
+    },
+    "lowlevel_batch32_ts1": {
+      "gpu_sec_median": 10.973723601549864,
+      "gpu_sec_min": 9.450473736971617,
+      "gpu_sec_max": 11.033693552017212,
+      "e2e_sec": 11.14797392487526,
+      "ms_per_seg_gpu": 219.47447203099728,
+      "speedup_e2e_vs_production": 0.9699131401556429,
+      "agreement_vs_production_pct": 0.0,
+      "timestamps": true
+    },
+    "lowlevel_batch50_ts1": {
+      "gpu_sec_median": 17.386636193841696,
+      "gpu_sec_min": 16.743802681565285,
+      "gpu_sec_max": 20.029720693826675,
+      "e2e_sec": 17.56088651716709,
+      "ms_per_seg_gpu": 347.7327238768339,
+      "speedup_e2e_vs_production": 0.615718710173253,
+      "agreement_vs_production_pct": 0.0,
+      "timestamps": true
+    }
+  },
+  "mel": {
+    "serial": 0.17425032332539558,
+    "threaded_x8": 0.17948725074529648,
+    "best": {
+      "method": "serial",
+      "sec": 0.17425032332539558
+    }
+  },
+  "summary_ts0": {
+    "batching_gpu_speedup": 2.815307643157822,
+    "e2e_speedup_vs_production": 3.5307558269435484,
+    "agreement_vs_production_pct": 66.0
+  },
+  "summary_ts1": {
+    "batching_gpu_speedup": 1.6715669999041034,
+    "e2e_speedup_vs_production": 1.7807513324091089,
+    "agreement_vs_production_pct": 0.0
+  },
+  "lowlevel_error": "Traceback (most recent call last):\n  File \"/data/user/workspace/gitlab/crawl-speech-collector/bench/asr_batch_vs_sequential.py\", line 361, in main\n    \"batching_gpu_speedup\": (b1 / best[\"gpu_sec\"]) if b1 else None,\n                                  ~~~~^^^^^^^^^^^\nKeyError: 'gpu_sec'\n"
+}

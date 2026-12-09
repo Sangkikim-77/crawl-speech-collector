@@ -1,0 +1,13 @@
+.git
+.gitignore
+.env
+*.pyc
+__pycache__
+*.egg-info
+dist/
+build/
+.pytest_cache/
+.coverage
+htmlcov/
+docs/
+CLAUDE.md

@@ -1,0 +1,75 @@
+Slurm 배정 GPU: CUDA_VISIBLE_DEVICES=0
+index, name, utilization.gpu [%], memory.used [MiB]
+0, NVIDIA H100 80GB HBM3, 0 %, 0 MiB
+1, NVIDIA H100 80GB HBM3, 0 %, 0 MiB
+2, NVIDIA H100 80GB HBM3, 0 %, 0 MiB
+3, NVIDIA H100 80GB HBM3, 0 %, 0 MiB
+4, NVIDIA H100 80GB HBM3, 0 %, 0 MiB
+5, NVIDIA H100 80GB HBM3, 0 %, 0 MiB
+6, NVIDIA H100 80GB HBM3, 0 %, 0 MiB
+7, NVIDIA H100 80GB HBM3, 0 %, 0 MiB
+
+==========
+== CUDA ==
+==========
+
+CUDA Version 12.6.3
+
+Container image Copyright (c) 2016-2023, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+
+This container image and its contents are governed by the NVIDIA Deep Learning Container License.
+By pulling and using the container, you accept the terms and conditions of this license:
+https://developer.nvidia.com/ngc/nvidia-deep-learning-container-license
+
+A copy of this license is made available in this container at /NGC-DL-CONTAINER-LICENSE for your convenience.
+
+========================================================================
+Whisper ASR: 순차 vs 배치 벤치마크 v2 (읽기 전용)
+========================================================================
+CUDA_VISIBLE_DEVICES=0 cpus=8 beam_size=5
+
+[DB] job_id=94192 세그먼트 50개 조회 (SELECT only)
+[오디오] 50개 / 총 165.6초 / 평균 3.31초 (min 0.08, max 10.64)
+[세그먼트 길이 분포] <1초 8개, 1~20초 42개, >20초 0개
+[패딩] 30초 윈도우 대비 유효 비율 11.0%
+
+[모델] large-v3 로드 3.2초
+[워밍업] 3개
+
+[A] production 순차 (mel 포함):   10.81초  ( 216.3 ms/seg, RTF 0.0653)
+
+[mel 추출] 방법별 (50개 전체)
+  serial             0.17초 (   3.5 ms/seg)
+  threaded_x8        0.18초 (   3.6 ms/seg)
+  → end-to-end에 사용: serial (0.17초)
+
+[B/C] lowlevel (beam_size=5) — GPU 시간 / end-to-end(=GPU+mel 0.17초)
+
+  ── 타임스탬프X (운영 경로는 타임스탬프O) ──
+    batch=1   GPU   8.13초 ( 162.6 ms/seg, 7.60~8.73)  | e2e   8.31초 | A대비  1.30x | A와 텍스트일치  66%
+    batch=4   GPU   4.09초 (  81.7 ms/seg, 4.02~4.36)  | e2e   4.26초 | A대비  2.54x | A와 텍스트일치  66%
+    batch=8   GPU   3.29초 (  65.8 ms/seg, 3.15~3.39)  | e2e   3.46초 | A대비  3.12x | A와 텍스트일치  64%
+    batch=16  GPU   2.89초 (  57.8 ms/seg, 2.60~3.02)  | e2e   3.06초 | A대비  3.53x | A와 텍스트일치  66%
+    batch=32  GPU   4.63초 (  92.5 ms/seg, 3.03~4.83)  | e2e   4.80초 | A대비  2.25x | A와 텍스트일치  64%
+    batch=50  GPU   3.29초 (  65.8 ms/seg, 3.26~3.38)  | e2e   3.46초 | A대비  3.12x | A와 텍스트일치  64%
+
+  ── 타임스탬프O (운영 경로는 타임스탬프O) ──
+    batch=1   GPU   9.86초 ( 197.2 ms/seg, 9.50~10.12)  | e2e  10.03초 | A대비  1.08x | A와 텍스트일치   0%
+    batch=4   GPU   5.96초 ( 119.2 ms/seg, 5.92~6.19)  | e2e   6.14초 | A대비  1.76x | A와 텍스트일치   0%
+    batch=8   GPU   5.90초 ( 118.0 ms/seg, 5.76~6.53)  | e2e   6.07초 | A대비  1.78x | A와 텍스트일치   0%
+    batch=16  GPU   6.37초 ( 127.4 ms/seg, 6.08~7.26)  | e2e   6.54초 | A대비  1.65x | A와 텍스트일치   0%
+    batch=32  GPU  10.97초 ( 219.5 ms/seg, 9.45~11.03)  | e2e  11.15초 | A대비  0.97x | A와 텍스트일치   0%
+    batch=50  GPU  17.39초 ( 347.7 ms/seg, 16.74~20.03)  | e2e  17.56초 | A대비  0.62x | A와 텍스트일치   0%
+
+── 요약 ──
+  [타임스탬프X] 배칭 순수 이득(GPU) 2.82x, end-to-end 대 운영 3.53x, 운영과 텍스트 일치 66%
+  [타임스탬프O] 배칭 순수 이득(GPU) 1.67x, end-to-end 대 운영 1.78x, 운영과 텍스트 일치 0%
+
+[저수준 배치 경로 실패] — A 결과만 유효
+Traceback (most recent call last):
+  File "/data/user/workspace/gitlab/crawl-speech-collector/bench/asr_batch_vs_sequential.py", line 361, in main
+    "batching_gpu_speedup": (b1 / best["gpu_sec"]) if b1 else None,
+                                  ~~~~^^^^^^^^^^^
+KeyError: 'gpu_sec'
+
+[결과] /data/user/workspace/gitlab/crawl-speech-collector/bench/results/asr_bench_128627.json

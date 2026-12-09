@@ -1,0 +1,284 @@
+absl-py==2.3.1
+accelerate==1.9.0
+aiohappyeyeballs==2.6.1
+aiohttp==3.12.14
+aiosignal==1.4.0
+alembic==1.16.4
+annotated-types==0.7.0
+antlr4-python3-runtime==4.9.3
+anyio==4.9.0
+asteroid-filterbanks==0.4.0
+asttokens
+async-timeout==5.0.1
+attrs==25.3.0
+audioread==3.0.1
+av==15.0.0
+backports-datetime-fromisoformat==2.0.3
+bitsandbytes==0.46.0
+braceexpand==0.1.7
+Brotli==1.1.0
+certifi==2025.7.14
+cffi==1.17.1
+charset-normalizer==3.4.2
+click==8.2.1
+cloudpickle==3.1.1
+coloredlogs==15.0.1
+colorlog==6.9.0
+comm
+contourpy==1.3.2
+# ctranslate2는 원본 4.4.0 유지 — 4.8.1로 올려야 하지만(Dockerfile 마지막
+# 강제 재설치 단계 참고) whisperx 3.4.2가 ctranslate2<4.5.0을 선언해서
+# 여기서 4.8.1로 바로 pin하면 pip 리졸버가 ResolutionImpossible로 막힘.
+ctranslate2==4.4.0
+cycler==0.12.1
+Cython==3.1.2
+cytoolz==1.0.1
+datasets==4.0.0
+debugpy
+decorator
+dill==0.3.8
+distro==1.9.0
+docopt==0.6.2
+editdistance==0.8.1
+einops==0.8.1
+entrypoints
+exceptiongroup
+executing
+faster-whisper==1.1.1
+fiddle==0.3.0
+filelock==3.18.0
+flatbuffers==25.2.10
+fonttools==4.59.0
+frozenlist==1.7.0
+fsspec==2024.12.0
+future==1.0.0
+gevent==25.5.1
+geventhttpclient==2.3.4
+gitdb==4.0.12
+GitPython==3.1.44
+graphviz==0.21
+greenlet==3.2.3
+grpcio==1.67.1
+h11==0.16.0
+# 원본 1.1.5 고정 -> huggingface-hub>=1.0(transformers==5.16.1 요구)이
+# hf-xet>=1.2.0을 요구해서 ResolutionImpossible(실측 확인, 2026-08-28).
+hf-xet>=1.1.5
+httpcore==1.0.9
+httpx==0.28.1
+# 원본 0.33.4 고정 -> transformers==5.16.1(Qwen3-ASR 요구)이 huggingface_hub>=1.0을
+# 강제해서 0.33.4로 고정해두면 즉시 ResolutionImpossible(실측 확인, 2026-08-28).
+# 하한만 열어서 pip이 transformers와 호환되는 버전을 고르게 함 — hf_hub 1.0에서
+# hf_hub_download()의 use_auth_token 파라미터가 제거된 문제는 main_original_ASR_MoE.py
+# 상단의 호환 shim으로 별도 처리함(다운그레이드로 우회 불가, 의존성 충돌 실측 확인).
+huggingface-hub>=1.0
+humanfriendly==10.0
+hydra-core==1.3.2
+HyperPyYAML==1.2.2
+idna==3.10
+indic_numtowords==1.0.2
+inflect==7.5.0
+intervaltree==3.1.0
+ipykernel
+ipython
+jedi
+Jinja2==3.1.6
+jiter==0.10.0
+jiwer==3.1.0
+joblib==1.5.1
+julius==0.2.7
+jupyter-client
+jupyter_core
+kaldi-python-io==1.2.2
+kiwisolver==1.4.8
+lazy_loader==0.4
+Levenshtein==0.27.1
+# 원본 1.30.3 고정 -> nemo-toolkit[asr]==3.0.0이 lhotse>=1.33.0 요구해 충돌,
+# 핀 풀어서 pip이 호환 버전 고르게 함(실측 확인).
+lhotse>=1.33.0
+libcst==1.8.2
+librosa==0.11.0
+lightning==2.4.0
+lightning-utilities==0.14.3
+lilcom==1.8.1
+llvmlite==0.44.0
+loguru==0.7.3
+Mako==1.3.10
+Markdown==3.8.2
+markdown-it-py==3.0.0
+MarkupSafe==3.0.2
+marshmallow==4.0.0
+matplotlib==3.10.3
+matplotlib-inline
+mdurl==0.1.2
+mediapy==1.1.6
+more-itertools==10.7.0
+mpmath==1.3.0
+msgpack==1.1.1
+multidict==6.6.3
+multiprocess==0.70.16
+# 원본 그대로 [all] 유지. 버전 미고정 시 pip이 2.1.0으로 resolve되는데, 그
+# 버전의 [all]은 mamba-ssm==2.2.2를 끌어오고 이게 PyPI sdist 결함(csrc 소스
+# 누락)으로 빌드 실패한다 — extra를 [asr]/[asr,speechlm2]로 좁혀서 우회하려
+#했으나 각각 speechlm2(Canary-Qwen 의존) 누락, lhotse 버전 충돌로 계속
+# 실패했음. 근본 원인은 extra 선택이 아니라 낡은 버전 resolve였다 — 3.0.0의
+# [all]은 mamba-ssm을 compiled/compiled-a100 extra로만 분리해뒀고 버전도
+# 2.3.2로 올라가 있어 애초에 문제가 없다(실측 확인). 그래서 원본 [all] 그대로
+# 버전만 고정.
+nemo-toolkit[all]==3.0.0
+nest_asyncio
+networkx==3.4.2
+nltk==3.9.1
+num2words==0.5.14
+numba==0.61.2
+numpy==2.2.6
+nvidia-cublas-cu12==12.6.4.1
+nvidia-cuda-cupti-cu12==12.6.80
+nvidia-cuda-nvrtc-cu12==12.6.77
+nvidia-cuda-runtime-cu12==12.6.77
+nvidia-cudnn-cu12==9.5.1.17
+nvidia-cufft-cu12==11.3.0.4
+nvidia-cufile-cu12==1.11.1.6
+nvidia-curand-cu12==10.3.7.77
+nvidia-cusolver-cu12==11.7.1.2
+nvidia-cusparse-cu12==12.5.4.2
+nvidia-cusparselt-cu12==0.6.3
+nvidia-nccl-cu12==2.26.2
+nvidia-nvjitlink-cu12==12.6.85
+nvidia-nvtx-cu12==12.6.77
+omegaconf==2.3.0
+onnx==1.18.0
+onnxruntime==1.22.1
+onnxruntime-gpu
+openai==1.97.1
+optuna==4.4.0
+orjson==3.11.0
+packaging==24.2
+pandas==2.3.1
+parso
+peft==0.16.0
+pexpect
+pickleshare
+pillow==11.3.0
+plac==1.4.5
+platformdirs
+pooch==1.8.2
+primePy==1.3
+prompt_toolkit
+propcache==0.3.2
+protobuf==5.29.5
+psutil
+ptyprocess
+pure_eval
+pyannote.audio==3.3.2
+pyannote.core==5.0.0
+pyannote.database==5.1.3
+pyannote.metrics==3.2.1
+pyannote.pipeline==3.0.1
+pyarrow==21.0.0
+pybind11==3.0.0
+pycparser==2.22
+pydantic==2.11.7
+pydantic_core==2.33.2
+pydub==0.25.1
+Pygments
+pyloudnorm==0.1.1
+pyparsing==3.2.3
+python-dateutil
+python-rapidjson==1.21
+pytorch-lightning==2.5.2
+pytorch-metric-learning==2.8.1
+pytz==2025.2
+PyYAML==6.0.2
+pyzmq
+RapidFuzz==3.13.0
+# 원본 2024.11.6 고정 -> transformers==5.16.1이 regex>=2025.10.22를 요구해서
+# ResolutionImpossible(실측 확인, 2026-08-28). 하한만 유지하고 상한 풂.
+regex>=2024.11.6
+requests==2.32.4
+reretry==0.11.8
+resampy==0.4.3
+rich==14.0.0
+ruamel.yaml==0.18.14
+ruamel.yaml.clib==0.2.12
+sacremoses==0.1.1
+# 원본 0.5.3 고정 -> transformers==5.16.1이 safetensors>=0.8.0을 요구해서
+# ResolutionImpossible(실측 확인, 2026-08-28). 하한만 유지, 상한 풂.
+safetensors>=0.5.3
+scikit-learn==1.7.1
+scipy==1.15.3
+semver==3.0.4
+sentencepiece==0.2.0
+sentry-sdk==2.33.2
+shellingham==1.5.4
+six 
+smmap==5.0.2
+sniffio==1.3.1
+sortedcontainers==2.4.0
+soundfile==0.13.1
+sox==1.5.0
+soxr==0.5.0.post1
+speechbrain==1.0.3
+SQLAlchemy==2.0.41
+stack_data
+sympy==1.14.0
+tabulate==0.9.0
+tensorboard==2.20.0
+tensorboard-data-server==0.7.2
+tensorboardX==2.6.4
+termcolor==3.1.0
+text-unidecode==1.3
+texterrors==0.5.1
+threadpoolctl==3.6.0
+# 원본 0.21.2 고정 -> huggingface-hub<1.0을 요구해서 huggingface-hub>=1.0
+# (transformers==5.16.1 요구)과 ResolutionImpossible(실측 확인, 2026-08-28).
+# 하한만 유지하고 상한 풀어서 pip이 호환 버전 고르게 함.
+tokenizers>=0.21.2
+tomli==2.2.1
+toolz==1.0.0
+torch==2.7.1
+torch-audiomentations==0.12.0
+torch_pitch_shift==1.2.5
+torchaudio==2.7.1
+# requirements.txt엔 원래 없던 항목 — nemo-toolkit[all](nemo-automodel 경유)이
+# torchao를 버전 미고정으로 끌어와서 pip이 0.18.0(torch>=2.11 요구)을 골라
+# transformers import 시 깨짐(torch.nn.functional.ScalingType 없음). torch
+# 2.7.1과 맞는 버전으로 직접 고정(0.9.0~0.12.0 다 import 정상 확인, 최신인
+# 0.12.0 선택).
+torchao==0.12.0
+torchmetrics==1.7.4
+tornado
+tqdm==4.67.1
+traitlets
+# Qwen3-ASR(한국어 3모델 앙상블 세 번째 모델, 2026-08-27)가 AutoModelForMultimodalLM/
+# apply_transcription_request 등 transformers>=5.13.0 API를 요구해 올림(원본 4.51.3).
+# nemo-automodel 0.2.0이 transformers<=4.57.1을 선언하지만(pip 설치 시 경고만 뜸,
+# 하드 에러 아님) — 실측(2026-08-27, H100)으로 Sortformer 로드/추론, faster-whisper
+# import, NeMo 전반 정상 동작 확인함(단순 import 테스트가 아니라 실제 모델 로딩+
+# 추론까지 검증). 문제 생기면 이 pin부터 의심할 것.
+transformers==5.16.1
+triton==3.3.1
+tritonclient==2.59.0
+tritony==0.0.20
+typeguard==4.4.4
+typer==0.16.0
+typing-inspection==0.4.1
+typing_extensions
+tzdata==2025.2
+urllib3==2.5.0
+wandb==0.21.0
+wcwidth
+webdataset==1.0.2
+Werkzeug==3.1.3
+wget==3.2
+whisper_normalizer==0.1.12
+whisperx==3.4.2
+wrapt==1.17.2
+xxhash==3.5.0
+yarl==1.20.1
+zope.event==5.1.1
+zope.interface==7.2
+g2pk
+demucs>=4.0.0
+panns-inference
+kaldialign
+sacrebleu

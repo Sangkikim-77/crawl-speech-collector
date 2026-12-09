@@ -1,0 +1,80 @@
+Slurm 배정 GPU: CUDA_VISIBLE_DEVICES=0
+index, name, utilization.gpu [%], memory.used [MiB]
+0, NVIDIA H100 80GB HBM3, 0 %, 0 MiB
+1, NVIDIA H100 80GB HBM3, 0 %, 0 MiB
+2, NVIDIA H100 80GB HBM3, 0 %, 0 MiB
+3, NVIDIA H100 80GB HBM3, 0 %, 0 MiB
+4, NVIDIA H100 80GB HBM3, 0 %, 0 MiB
+5, NVIDIA H100 80GB HBM3, 0 %, 0 MiB
+6, NVIDIA H100 80GB HBM3, 0 %, 0 MiB
+7, NVIDIA H100 80GB HBM3, 0 %, 0 MiB
+
+==========
+== CUDA ==
+==========
+
+CUDA Version 12.6.3
+
+Container image Copyright (c) 2016-2023, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+
+This container image and its contents are governed by the NVIDIA Deep Learning Container License.
+By pulling and using the container, you accept the terms and conditions of this license:
+https://developer.nvidia.com/ngc/nvidia-deep-learning-container-license
+
+A copy of this license is made available in this container at /NGC-DL-CONTAINER-LICENSE for your convenience.
+
+======================================================================
+Whisper ASR: 순차 vs 배치 벤치마크 (읽기 전용)
+======================================================================
+CUDA_VISIBLE_DEVICES=0
+
+[DB] job_id=94192 에서 세그먼트 50개 조회 (SELECT only)
+[오디오] 50개 / 총 165.6초 / 평균 3.31초 (min 0.08, max 10.64)
+[패딩 낭비] 30초 윈도우 기준 유효 비율 11.0%
+
+[모델] large-v3 로드 2.9초
+[API] feature_extractor=FeatureExtractor ct2=Whisper
+[워밍업] 3개 완료
+
+[A] production 순차   :   12.12초  ( 242.4 ms/seg, RTF 0.0732)
+
+[mel] 50개 추출 12.82초 (shape=(128, 3000)) — 아래 배치 시간에는 미포함
+[C] lowlevel batch=1  :    7.27초  ( 145.4 ms/seg, RTF 0.0439)  텍스트 일치율 100%
+[C] lowlevel batch=4  :    3.62초  (  72.5 ms/seg, RTF 0.0219)  텍스트 일치율 98%
+[C] lowlevel batch=8  :    2.95초  (  59.0 ms/seg, RTF 0.0178)  텍스트 일치율 98%
+[C] lowlevel batch=16 :    2.46초  (  49.2 ms/seg, RTF 0.0149)  텍스트 일치율 98%
+[C] lowlevel batch=32 :    2.19초  (  43.7 ms/seg, RTF 0.0132)  텍스트 일치율 98%
+[C] lowlevel batch=50 :    2.37초  (  47.3 ms/seg, RTF 0.0143)  텍스트 일치율 98%
+
+── 배칭 이득 (저수준 batch=1 기준) ──
+  lowlevel_batch1         1.00x
+  lowlevel_batch4         2.01x
+  lowlevel_batch8         2.46x
+  lowlevel_batch16        2.95x
+  lowlevel_batch32        3.33x
+  lowlevel_batch50        3.07x
+  최적 배치 / production 순차   5.55x
+
+── 텍스트 샘플 (production vs lowlevel batch=1) ──
+  [0] (0.64s)
+    prod: 김백천의
+    b1  : 백천해
+    db  : 김백천의
+  [1] (1.04s)
+    prod: 뮤직
+    b1  : 뮤직
+    db  : 뮤직
+  [2] (0.16s)
+    prod: 히-
+    b1  : 헐!
+    db  : 히-
+  [3] (0.24s)
+    prod: 자막 제공 배달의민족
+    b1  : 으
+    db  : 자막 제공 배달의민족
+  [4] (0.48s)
+    prod: 고맙습니다.
+    b1  : 고맙습니다.
+    db  : 안녕하세요. 인백션의 백뮤직 DJ 천입니다.
+
+[결과] /data/user/workspace/gitlab/crawl-speech-collector/bench/results/asr_bench_128598.json

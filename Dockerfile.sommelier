@@ -1,0 +1,88 @@
+# Sommelier(naver-ai/sommelier) 통합용 — 기존 Dockerfile.process(torch 2.3.1)와
+# torch 버전이 맞지 않아(Sommelier는 2.7.1 요구) 별도 이미지로 분리했다.
+# base: PyTorch + CUDA (pytorch/pytorch — nvidia/cuda 이미지 사용 금지, 프로젝트 컨벤션)
+# devel 사용 이유: nemo-toolkit[all]이 끌어오는 mamba-ssm이 소스 빌드 시 nvcc를
+# 요구함 — runtime 이미지엔 nvcc가 없어 빌드 실패(실측 확인).
+FROM pytorch/pytorch:2.7.1-cuda12.6-cudnn9-devel AS base
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    HF_HUB_OFFLINE=0
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        ffmpeg \
+        sox \
+        libsox-fmt-all \
+        libsndfile1 \
+        git \
+        build-essential \
+    && rm -rf /var/lib/apt/lists/*
+
+# ── deps ──────────────────────────────────────────────────────────────────
+FROM base AS deps
+
+WORKDIR /app
+
+COPY src/crawl_speech_processor/podcast-pipeline/requirements.txt ./requirements.txt
+
+# PyPI ctranslate2(4.8.1까지 전부 확인, 2026-08-22)는 sm_90(H100/Hopper) 커널이
+# 아예 없어 encode() 호출 시 100% "cudaErrorInvalidDevice" 크래시남(cuobjdump로
+# 확인: 컴파일된 아키텍처가 sm_86까지만). PyPI에 H100 지원 버전이 없어
+# CUDA_ARCH_LIST="8.0;9.0"으로 소스에서 직접 재빌드해 vendor/에 wheel로 커밋
+# (auditwheel repair로 libctranslate2.so 번들, cudnn/cublas는 torch가 이미
+# 설치하므로 제외). 실측(2026-08-22, H100): large-v3로 6분짜리 실제 팟캐스트를
+# 23초에 전사(RTF 0.064, 실시간 대비 15.6배) — 크래시 없음, 이 재빌드가 fix.
+COPY src/crawl_speech_processor/podcast-pipeline/vendor/ctranslate2-4.8.1-cp311-cp311-manylinux_2_35_x86_64.whl ./vendor/
+
+# README 지시사항: torch를 먼저 설치 후 requirements.txt 설치 —
+# nemo-toolkit[all] 등이 빌드 시점에 torch를 필요로 함. requirements.txt 안에
+# torch==2.7.1이 이미 명시돼 있지만, nemo-toolkit[all]이 설치 도중 다른
+# torch 버전으로 덮어쓸 수 있어 마지막에 한 번 더 강제 재설치한다(README 동일 경고).
+RUN pip install --no-cache-dir torch==2.7.1 torchaudio==2.7.1 && \
+    pip install --no-cache-dir -r requirements.txt && \
+    pip install --no-cache-dir torch==2.7.1 torchaudio==2.7.1 torchvision==0.22.1 && \
+    # requirements.txt(ctranslate2<4.5.0, whisperx 제약)와 위의 일반 pip install이
+    # 깐 ctranslate2를 위 H100 전용 재빌드 wheel로 강제 교체(torch와 동일한 패턴).
+    pip install --no-cache-dir --force-reinstall --no-deps ./vendor/ctranslate2-4.8.1-cp311-cp311-manylinux_2_35_x86_64.whl
+
+# ── production ────────────────────────────────────────────────────────────
+FROM deps AS production
+
+# wget: panns_inference가 최초 실행 시 라벨 CSV를 자동 다운로드하는 데 필요
+# (deps 스테이지의 무거운 pip install 캐시를 무효화하지 않도록 여기서 설치).
+RUN apt-get update && apt-get install -y --no-install-recommends wget \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+COPY src/crawl_speech_processor/podcast-pipeline/ ./
+# SepReformer(화자 겹침 분리, dmlguq456/SepReformer 공식 구현) — 원본
+# naver-ai/sommelier 저장소엔 코드/가중치가 없어 별도로 클론해 넣음.
+# 코드가 podcast-pipeline과 같은 레벨(/SepReformer)을 기대해서 여기 위치.
+COPY src/crawl_speech_processor/SepReformer/ /SepReformer/
+
+# sommelier_process.py(DB 폴링 → Sommelier 실행 → manifest 기록, processor/
+# 대체)가 crawl_speech_collector의 StateManager/ManifestWriter/models를
+# 그대로 쓴다 — 별도 이미지로 안 쪼개고 이 컨테이너에 가볍게 얹는다
+# (click/pymysql류만 필요, torch 등 무거운 의존성과 충돌 없음).
+COPY src/crawl_speech_collector/ ./crawl_speech_collector/
+RUN pip install --no-cache-dir click>=8.1 PyYAML>=6.0 python-dotenv>=1.0 tqdm>=4.66 pymysql>=1.1 DBUtils>=3.1 cryptography>=42.0
+
+# docker-compose.yml의 user: "${CONTAINER_UID}:${CONTAINER_GID}"(4009:4000)로
+# 돌리기 시작하면서 /etc/passwd에 없는 UID가 됨 — HOME="/"만 문제가 아니라,
+# getpass.getuser()/pwd.getpwuid()를 직접 호출하는 라이브러리(torch inductor
+# 캐시 디렉터리 이름 결정 등)는 KeyError로 통째로 죽어서 HOME 환경변수로는
+# 못 고침(실측 2026-08-28). 빌드는 root로 실행되니(런타임 user:는 여기 안
+# 미침) 여기서 미리 그 UID/GID의 passwd/group 항목을 박아둔다.
+RUN echo "sommelier:x:4009:4000::/tmp:/bin/bash" >> /etc/passwd \
+    && echo "team:x:4000:" >> /etc/group
+
+# main_original_ASR_MoE.py가 실행 중 CWD(/app) 기준 상대경로(예: logs/2026-08-28/)에
+# os.makedirs를 호출하는데, COPY는 항상 root:root로 들어와서 non-root
+# 런타임 유저(위 passwd 항목)가 /app 밑에 새 디렉터리를 못 만듦(실측
+# 2026-08-28, PermissionError: 'logs'). 소유권을 통째로 넘겨서 이 클래스의
+# 문제를 한 번에 없앤다(패치 하나씩 쫓아가지 않도록).
+RUN chown -R 4009:4000 /app
+
+# 검증 단계 — 컨테이너 진입점을 고정하지 않고 셸로 둔다 (docker compose run으로
+# 개별 import/실행 검증 후 확정할 예정).
+CMD ["/bin/bash"]

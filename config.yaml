@@ -1,0 +1,98 @@
+nas:
+  path: /data/shared
+  data_dir: crawled_speech
+  # 2026-08-21: 2500/3000 -> 9000/10000(10TB)으로 상향. 전체 NAS(176TB)가
+  # 91% 사용 중(17TB 여유)이라 이 프로젝트 혼자 최대 7TB 이상 더 쓸 수 있음 —
+  # 사람 확인 후 진행(위험 인지 상태).
+  # 2026-08-26: 9000/10000 -> 18000/20000(20TB)으로 재상향(사람 확인 후 진행).
+  soft_limit_gb: 18000
+  hard_limit_gb: 20000
+
+crawler:
+  max_parallel: 8   # 4→8: 사이클당 더 많은 채널을 동시 처리해 전체 처리량 증가
+  retry_count: 3
+  retry_backoff_sec: [5, 15, 30]
+  # 2026-08-23: 1시간→10분 — 실측상 한 사이클 자체가 대부분 10분보다 오래
+  # 걸려서(예: 18.2분, 61분) 이 값이 "최소 사이클 길이" 역할을 할 뿐 실제
+  # 대기 시간은 거의 0에 수렴한다(shutdown.wait(max(0, interval-elapsed)))
+  # — 그런데도 1시간으로 두면 짧게 끝난 사이클 뒤에 불필요하게 오래 노는
+  # 경우가 생겨 값을 낮춤.
+  crawl_interval_sec: 600       # 10분 — 에피소드 신규 다운로드 주기
+  discover_interval_sec: 600    # 10분 — 새 채널 탐색 주기 (크롤 주기와 동일 → 매 사이클마다 같이 실행됨)
+  # 채널당 --limit 기본값에 곱하는 플랫폼별 배율 — youtube는 채널 수가
+  # 압도적으로 많아 그대로 두고, podcast/radio는 채널 수가 적은 대신 한 번
+  # 볼 때 더 깊이 받도록 배율을 높여 전체 다운로드량 비중을 보정한다.
+  platform_limit_multiplier:
+    youtube: 1.0
+    podcast: 3.0
+    radio: 5.0
+  # discover_new()에서 카테고리(10개)당 신규 채널을 몇 개씩 찾을지 — 소스별
+  # 독립 할당량. 유튜브는 채널 수(799개)가 압도적으로 많아서 낮게 유지 —
+  # 나중에 팟캐스트/라디오 비율이 목표 수준까지 올라오면 유튜브 할당량을
+  # 다시 늘릴 예정(전체 수집 목표 1차 3만/2차 13만/3차 100만/4차 500만
+  # 시간 달성을 위해 유튜브 물량이 결국 필요함).
+  # 팟캐스트 20은 애초에 컨텐츠 한계가 아니라 유튜브 대비 비중을 맞추려는
+  # 상대적 값이었음 — 실측(iTunes Search API, "/" 분리 검색어 기준)해보니
+  # 카테고리당 최대 113개(일상/토크)까지 유의미한 결과가 있어 200(API
+  # 실사용 상한)으로 상향.
+  discover_youtube_limit_per_category: 10
+  discover_podcast_limit_per_category: 200
+
+processing:
+  workers: auto  # auto = os.cpu_count()
+  poll_interval_sec: 60    # Processor 데몬 DB 폴링 간격 (초)
+  batch_size: 4            # 폴링당 최대 처리 잡 수
+
+  diarization:
+    confidence_threshold: 0.85
+
+  vad:
+    min_duration_sec: 1.0
+    max_duration_sec: 20.0
+    silence_threshold_ms: 300
+
+  snr:
+    threshold_db: 35.0
+    artifact_threshold: 0.5
+
+  transcriber:
+    tag_sample_ratio: 0.05
+
+  instruction:
+    min_ratio: 0.10
+    diversity_threshold: 0.70
+
+models:
+  # HuggingFace Hub ID — 초기 다운로드: make download-models (CPU 서버에서 실행)
+  # H100 런타임은 HF_HOME=/data/shared/models/hf_cache 오프라인 캐시에서 로드
+  diarization: "pyannote/speaker-diarization-3.1"
+  sentiment_text: "hun3359/klue-bert-base-sentiment"
+  sentence_transformer: "paraphrase-multilingual-MiniLM-L12-v2"
+  whisper: "large-v3"
+
+database:
+  host: ${DB_HOST:-localhost}
+  port: ${DB_PORT:-3306}
+  user: ${DB_USER:-crawl_speech}
+  password: ${DB_PASSWORD}
+  database: ${DB_NAME:-crawl_speech}
+  pool_size: 10
+
+# MinIO 아카이브(2026-10-08) — NAS 용량 문제로 raw_source/dataset을 상시
+# 로컬 보관하지 않고 MinIO로 옮기는 기능의 on/off 스위치.
+# MINIO_ENABLED=true  — 크롤러는 다운로드 완료 직후 MinIO 업로드 후 로컬
+#                        삭제, 소믈리에는 처리 시점에 필요하면 MinIO에서
+#                        받아와 처리하고 결과를 MinIO로 올린 뒤 로컬 삭제
+#                        (지금 운영 방식).
+# MINIO_ENABLED=false — 예전처럼 로컬 NAS에 그대로 보관(MinIO 코드 경로
+#                        전체 스킵).
+# .env(env_file로 컨테이너에 주입됨, docker-compose.yml 참고)에 MINIO_ENABLED
+# 만 바꾸고 컨테이너 재시작하면 됨 — config.yaml은 bind mount라 재빌드도
+# 필요 없음(코드 자체를 바꿀 때만 이미지 리빌드 필요).
+# access_key/secret_key는 여기 두지 않음 — rclone_config가 가리키는
+# rclone.conf 파일에 별도 보관(git에 비밀값이 안 남게).
+minio:
+  enabled: ${MINIO_ENABLED:-true}
+  remote: ${MINIO_REMOTE:-miniocs:crawled-speech}
+  rclone_bin: ${MINIO_RCLONE_BIN:-/data/user/workspace/gitlab/crawl-speech-collector/.tmp_migration/rclone}
+  rclone_config: ${MINIO_RCLONE_CONFIG:-/data/user/.config/rclone/rclone.conf}

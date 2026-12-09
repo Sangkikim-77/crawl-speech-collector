@@ -1,0 +1,91 @@
+Slurm 배정 GPU: CUDA_VISIBLE_DEVICES=0
+index, name, utilization.gpu [%], memory.used [MiB]
+0, NVIDIA H100 80GB HBM3, 0 %, 0 MiB
+1, NVIDIA H100 80GB HBM3, 0 %, 0 MiB
+2, NVIDIA H100 80GB HBM3, 0 %, 0 MiB
+3, NVIDIA H100 80GB HBM3, 0 %, 0 MiB
+4, NVIDIA H100 80GB HBM3, 0 %, 0 MiB
+5, NVIDIA H100 80GB HBM3, 0 %, 0 MiB
+6, NVIDIA H100 80GB HBM3, 0 %, 0 MiB
+7, NVIDIA H100 80GB HBM3, 0 %, 0 MiB
+
+==========
+== CUDA ==
+==========
+
+CUDA Version 12.6.3
+
+Container image Copyright (c) 2016-2023, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+
+This container image and its contents are governed by the NVIDIA Deep Learning Container License.
+By pulling and using the container, you accept the terms and conditions of this license:
+https://developer.nvidia.com/ngc/nvidia-deep-learning-container-license
+
+A copy of this license is made available in this container at /NGC-DL-CONTAINER-LICENSE for your convenience.
+
+========================================================================
+Whisper ASR: 순차 vs 배치 벤치마크 v2 (읽기 전용)
+========================================================================
+CUDA_VISIBLE_DEVICES=0 cpus=8 beam_size=5
+
+[DB] job_id=94192 세그먼트 50개 조회 (SELECT only)
+[오디오] 50개 / 총 165.6초 / 평균 3.31초 (min 0.08, max 10.64)
+[세그먼트 길이 분포] <1초 8개, 1~20초 42개, >20초 0개
+[패딩] 30초 윈도우 대비 유효 비율 11.0%
+
+[모델] large-v3 로드 2.8초
+[워밍업] 3개
+
+[A] production 순차 (mel 포함):   11.07초  ( 221.5 ms/seg, RTF 0.0669)
+
+[mel 추출] 방법별 (50개 전체)
+  serial             0.17초 (   3.3 ms/seg)
+  threaded_x8        0.26초 (   5.3 ms/seg)
+  → end-to-end에 사용: serial (0.17초)
+
+[B/C] lowlevel (beam_size=5) — GPU 시간 / end-to-end(=GPU+mel 0.17초)
+  batch=1   GPU   8.20초 ( 163.9 ms/seg)  | e2e   8.36초  | A 대비  1.32x  | b1일치 100%
+  batch=4   GPU   5.53초 ( 110.6 ms/seg)  | e2e   5.70초  | A 대비  1.94x  | b1일치 100%
+  batch=8   GPU   4.03초 (  80.6 ms/seg)  | e2e   4.19초  | A 대비  2.64x  | b1일치  98%
+  batch=16  GPU   4.10초 (  82.0 ms/seg)  | e2e   4.27초  | A 대비  2.60x  | b1일치 100%
+  batch=32  GPU   5.29초 ( 105.7 ms/seg)  | e2e   5.45초  | A 대비  2.03x  | b1일치  98%
+  batch=50  GPU   6.72초 ( 134.3 ms/seg)  | e2e   6.88초  | A 대비  1.61x  | b1일치  98%
+
+── 요약 ──
+  배칭 순수 이득 (GPU 시간, batch=1 → 최적): 2.03x
+  end-to-end 이득 (운영 순차 → 최적 배치): 2.64x
+  검증: lowlevel b1 == production 텍스트 66% (mel 재구현 정확도)
+
+[부수 확인] DB transcript == 재전사 결과: 4/50 (8%)
+  seg 4    ( 0.48s)
+    db : 안녕하세요. 인백션의 백뮤직 DJ 천입니다.
+    new: 고맙습니다.
+  seg 5    ( 2.88s)
+    db : 제가 있는 여의도 스튜디오 쪽 바깥은 습도가 80%입니다.
+    new: 안녕하세요. 인백션의 백뮤직 DJ 천입니다.
+  seg 6    ( 5.36s)
+    db : 우리가 50%면 쾌적하다고 하는데 80%면 끈적거리는 거죠. 여러분 계신 곳은 어떠세요?
+    new: 제가 있는 여의도 스튜디오 쪽 바깥은 습도가 80%입니다.
+  seg 7    ( 6.24s)
+    db : 이맘때쯤이면 여름이 대체 언제 끝나나 이런 생각 많이 하죠.
+    new: 우리가 50%면 쾌적하다고 하는데 80%면 끈적거리는 거죠. 여러분 계신 곳은 어떠세요?
+  seg 8    ( 4.48s)
+    db : 인터넷 오픈마켓은 구매 확정을 하면 거래가 끝납니다. 판매자가 택배를 보냈다고 끝이 아니고 구매자가 구매 확정을 눌러줘야죠.
+    new: 이맘때쯤이면 여름이 대체 언제 끝나나 이런 생각 많이 하죠.
+  seg 9    (10.64s)
+    db : 하지만 세상에는 우리가 마음대로 거래 종료 이제 끝 이렇게 선언할 수 없는 일들이 많죠.
+    new: 인터넷 오픈마켓은 구매 확정을 하면 거래가 끝납니다. 판매자가 택배를 보냈다고 끝이 아니고 구매자가 구매 확정을 눌러줘야죠.
+  seg 10   ( 7.12s)
+    db : 여름이 내가 가란다고 가는 것도 아니고
+    new: 하지만 세상에는 우리가 마음대로 거래 종료 이제 끝 이렇게 선언할 수 없는 일들이 많죠.
+  seg 11   ( 2.88s)
+    db : 사람 사이도요. 그만 보자 한다고 해서 마음이 바로 접히지는 않죠.
+    new: 여름이 내가 가란다고 가는 것도 아니고
+  seg 12   ( 4.48s)
+    db : 진짜 끝은 그 일이 종료되는 순간이 아니라 내가 더 이상 다음 장면을 기다리지 않는 때일 거예요.
+    new: 사람 사이도요. 그만 보자 한다고 해서 마음이 바로 접히지는 않죠.
+  seg 13   ( 8.24s)
+    db : 상대가 답을 주든 안 주든 날씨가 달라지든 말든 더 이상 기다리지 않게 될 때 자연스럽게 다음 장으로 넘어가는 거죠.
+    new: 진짜 끝은 그 일이 종료되는 순간이 아니라 내가 더 이상 다음 장면을 기다리지 않는 때일 거예요.
+
+[결과] /data/user/workspace/gitlab/crawl-speech-collector/bench/results/asr_bench_128625.json

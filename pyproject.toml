@@ -1,0 +1,82 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "crawl-speech-collector"
+version = "0.1.0"
+description = "한국어 구어체 음성 데이터 크롤링·가공 파이프라인 (S2S팀)"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "click>=8.1",
+    "PyYAML>=6.0",
+    "python-dotenv>=1.0",
+    "tqdm>=4.66",
+    "pymysql>=1.1",
+    "DBUtils>=3.1",
+    # MySQL 8.0 기본 인증 방식(caching_sha2_password)은 서버 재시작 직후처럼
+    # 인증 캐시가 비어있을 때 RSA 공개키 교환이 필요한데, 이 패키지가 없으면
+    # pymysql이 그 자리에서 RuntimeError를 던짐(실측 2026-08-28, MySQL 컨테이너
+    # 재기동 직후 모니터링 페이지 500).
+    "cryptography>=42.0",
+]
+
+[project.optional-dependencies]
+# collector-download (CPU 서버 gpu-node02) 추가 의존성
+download = [
+    "yt-dlp>=2024.1",
+    "feedparser>=6.0",
+]
+
+# collector-process (GPU 서버 gpu-node-b H100) 추가 의존성
+process = [
+    "soundfile>=0.12",
+    "numpy>=1.26",
+    "torch>=2.3,<2.4",
+    "torchaudio>=2.3,<2.4",
+    "transformers>=4.40,<5.0",
+    "pyannote.audio>=3.1,<5.0",
+    "openai-whisper>=20231117",
+    "pyacoustid>=1.2",
+    "redis>=5.0",
+    "sentence-transformers>=2.7",
+    "speechbrain>=1.0,<2.0",
+]
+
+dev = [
+    "pytest>=8.0",
+    "pytest-mock>=3.12",
+    "pytest-cov>=4.1",
+    "numpy>=1.26",
+    "soundfile>=0.12",
+]
+
+[project.scripts]
+crawl-collector = "crawl_speech_collector.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v --tb=short"
+
+[tool.coverage.run]
+source = ["crawl_speech_collector"]
+branch = true
+omit = [
+    "*/cli.py",
+    "*/config.py",
+    "*/exceptions.py",
+    "*/crawler/channel_discovery.py",
+    "*/crawler/crawler.py",
+    "*/processor/pipeline.py",
+    "*/processor/transcriber.py",
+    "*/state_manager/state_manager.py",
+    "*/monitor/app.py",
+]
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 80
